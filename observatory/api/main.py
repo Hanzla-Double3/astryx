@@ -2544,6 +2544,13 @@ def _is_read(sql: str) -> bool:
     return head in ("select", "with", "table", "values", "show", "explain")
 
 
+@app.get("/api/sqlconsole")
+async def sql_console():
+    """Whether this host has the SQL console (off on a host of several companies), asked before the page mounts it,
+    so a cog's System page makes no refused /api/db/ call to find out."""
+    return {"on": not _SQL_OFF}
+
+
 @app.get("/api/db/databases")
 async def db_databases():
     return {"databases": await _databases(), "current": urlsplit(DSN).path.lstrip("/")}
@@ -3955,7 +3962,9 @@ EAR_UP = _upstream("astryx-ear", 8092)   # this org's ear (its registry port in 
 
 @app.api_route("/ear/{path:path}", methods=["GET", "POST"])
 async def ear_proxy(path: str, request: Request):
-    if EAR_UP is None:
+    if EAR_UP is None:     # an org with no ear is a state, not a failure: its status says so (no red line in a console)
+        if path == "api/status" and request.method == "GET":
+            return JSONResponse({"none": True}, headers={"cache-control": "no-store"})
         return Response("this org runs no ear", status_code=503, media_type="text/plain")
     return await _pipe(f"{EAR_UP}/ear/{path}", request, owner_key=True,
                        down="ear offline (astryx-ear.service is not running)")
