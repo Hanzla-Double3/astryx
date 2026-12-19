@@ -330,6 +330,7 @@ export interface Company {
   staff?: { name: string; model: string }[]; pages?: boolean; tokens?: number; cap?: number; tokens_out?: boolean
   usd?: number; usd_cap?: number; cap_kind?: 'tokens' | 'dollars'
   login?: 'own' | 'shared'; idle_min?: number; refused?: 'full' | 'tokens_out' | 'busy'
+  voice?: boolean                                        // its own OpenAI key is saved: voice and the ear run
 }
 export async function company(path = 'state', body?: unknown): Promise<{ status: number; data: Company | null; error?: string }> {
   try {
